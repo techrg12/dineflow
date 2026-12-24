@@ -1,0 +1,84 @@
+import { Suspense } from "react";
+import Button from "@/components/Button";
+import Eyebrow from "@/components/Eyebrow";
+import LoginForm from "@/components/admin/LoginForm";
+import SettingsForm from "@/components/admin/SettingsForm";
+import DishForm from "@/components/admin/DishForm";
+import { isLoggedIn } from "@/lib/auth";
+import { getMenu, getSettings } from "@/lib/content";
+import { logout } from "./actions";
+
+export const metadata = {
+  title: "Admin",
+  robots: { index: false }, // Google search mein ye page na aaye
+};
+
+export default function AdminPage() {
+  return (
+    <section className="py-12 md:py-20">
+      <div className="max-w-4xl mx-auto px-5 md:px-12">
+        {/* Login check har visit par hota hai, isliye wo hissa Suspense ke andar hai */}
+        <Suspense fallback={<p className="text-body-md text-muted">Loading…</p>}>
+          <AdminContent />
+        </Suspense>
+      </div>
+    </section>
+  );
+}
+
+async function AdminContent() {
+  if (!(await isLoggedIn())) {
+    return <LoginForm passwordMissing={!process.env.ADMIN_PASSWORD} />;
+  }
+
+  const menu = await getMenu();
+  const settings = await getSettings();
+  // Dropdown ke liye sirf id aur naam chahiye
+  const categories = menu.map((c) => ({ id: c.id, label: c.label }));
+
+  return (
+    <div className="flex flex-col gap-14">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-col gap-3">
+          <Eyebrow>Admin</Eyebrow>
+          <h1 className="font-display text-display-md font-medium">Manage your site</h1>
+        </div>
+        <form action={logout}>
+          <Button variant="outline" type="submit">Log out</Button>
+        </form>
+      </div>
+
+      <div className="flex flex-col gap-6">
+        <h2 className="font-display text-headline-lg">Restaurant settings</h2>
+        <SettingsForm settings={settings} />
+      </div>
+
+      <div className="flex flex-col gap-8">
+        <h2 className="font-display text-headline-lg">Menu</h2>
+        {menu.map((category) => (
+          <div key={category.id} className="flex flex-col gap-3">
+            <h3 className="text-label-lg font-bold uppercase tracking-widest text-primary">{category.label}</h3>
+            {/* <details> browser ka apna open/close box hai, iske liye JavaScript nahi chahiye */}
+            {category.dishes.map((dish) => (
+              <details key={dish.id} className="bg-surface-low border border-outline-variant rounded">
+                <summary className="cursor-pointer px-5 py-4">
+                  <span className="font-display text-headline-sm ml-1">{dish.name}</span>
+                  <span className="font-mono text-body-sm text-primary ml-3">{dish.price}</span>
+                </summary>
+                <div className="px-5 pb-6 pt-2">
+                  <DishForm dish={dish} categoryId={category.id} categories={categories} />
+                </div>
+              </details>
+            ))}
+            <details className="border border-dashed border-outline rounded">
+              <summary className="cursor-pointer px-5 py-4 font-bold text-primary">Add a dish to {category.label}</summary>
+              <div className="px-5 pb-6 pt-2">
+                <DishForm categoryId={category.id} categories={categories} />
+              </div>
+            </details>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

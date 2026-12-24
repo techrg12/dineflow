@@ -22,8 +22,9 @@ export default function ContactForm() {
 
   function update(e) {
     const { name, value } = e.target;
-    setForm({ ...form, [name]: value });
-    if (errors[name]) setErrors({ ...errors, [name]: undefined });
+    // f = sabse taaza form (browser autofill ek saath kai fields bharta hai)
+    setForm((f) => ({ ...f, [name]: value }));
+    setErrors((old) => ({ ...old, [name]: undefined }));
   }
 
   async function onSubmit(e) {
@@ -105,7 +106,7 @@ export default function ContactForm() {
         placeholder="Share preferred dates, party size, or details of your inquiry..."
       />
 
-      {status === "failed" && !hasErrors(errors) && (
+      {status === "failed" && !Object.values(errors).some(Boolean) && (
         <p className="text-body-sm text-error">Something went wrong. Please try again, or email us directly.</p>
       )}
 

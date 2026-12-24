@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Field from "./Field";
 import Button from "./Button";
 import { booking, restaurant } from "@/lib/site";
-import { getSlots, isOpenOn } from "@/lib/availability";
+import { addDays, isOpenOn, parisNow } from "@/lib/availability";
 import { validateReservation, hasErrors } from "@/lib/validate";
 
 const emptyForm = { name: "", email: "", phone: "", guests: "2", date: "", time: "", notes: "", occasion: "" };
@@ -15,13 +15,6 @@ function prettyDate(dateString) {
   if (!dateString) return "";
   const [y, m, d] = dateString.split("-").map(Number);
   return new Date(y, m - 1, d).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
-}
-
-// Date object -> "2026-12-24" (local time mein)
-function toDateString(date) {
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  const d = String(date.getDate()).padStart(2, "0");
-  return `${date.getFullYear()}-${m}-${d}`;
 }
 
 // Calendar (.ics) file banao taaki guest apne phone calendar mein add kar sake
@@ -63,15 +56,14 @@ export default function ReservationForm({ address, phone, schedule }) {
   const [status, setStatus] = useState("idle"); // "idle" | "sending" | "done" | "failed"
   const [result, setResult] = useState(null);
   const [days, setDays] = useState([]); // aane wale 14 din, date chips ke liye
+  const [slots, setSlots] = useState(null); // null = abhi server se aa rahe hain
+  const [slotsFailed, setSlotsFailed] = useState(false);
+  const [reload, setReload] = useState(0); // badhao to slots dobara aate hain
 
   // Page khulte hi: agle 14 din banao, aur URL se date/guests/time bhar do (home page ka booking box)
   useEffect(() => {
-    const list = [];
-    for (let i = 0; i < 14; i++) {
-      const d = new Date();
-      d.setDate(d.getDate() + i);
-      list.push(toDateString(d));
-    }
+    const today = parisNow().date;
+    const list = Array.from({ length: 14 }, (_, i) => addDays(today, i));
     setDays(list);
 
     const params = new URLSearchParams(window.location.search);
@@ -83,27 +75,44 @@ export default function ReservationForm({ address, phone, schedule }) {
     }));
   }, []);
 
-  const slots = getSlots(form.date, schedule);
-  const chosenSlot = slots.find((s) => s.time === form.time);
+  // Date ya guests badalte hi server se poochho ki kaunse times khaali hain
+  useEffect(() => {
+    if (!form.date) return;
+    let old = false; // jawab aane se pehle date phir badal gayi to purana jawab chhod do
+    setSlots(null);
+    setSlotsFailed(false);
+    fetch(`/api/availability?date=${form.date}&guests=${form.guests}`)
+      .then((res) => (res.ok ? res.json() : Promise.reject()))
+      .then((data) => {
+        if (old) return;
+        setSlots(data.slots);
+        // Chuna hua time ab khaali nahi to hata do
+        setForm((f) => (data.slots.some((s) => s.time === f.time && s.status !== "full") ? f : { ...f, time: "" }));
+      })
+      .catch(() => {
+        if (!old) setSlotsFailed(true);
+      });
+    return () => {
+      old = true;
+    };
+  }, [form.date, form.guests, reload]);
 
   function update(e) {
     const { name, value } = e.target;
-    setForm({ ...form, [name]: value });
-    if (errors[name]) setErrors({ ...errors, [name]: undefined });
+    // f = sabse taaza form. Browser autofill ek saath kai fields bharta hai, isliye purana "form" use nahi karte.
+    setForm((f) => ({ ...f, [name]: value }));
+    setErrors((old) => ({ ...old, [name]: undefined }));
   }
 
   // Date ya guests jaise buttons ke liye
   function choose(name, value) {
-    const next = { ...form, [name]: value };
-    if (name === "date") next.time = ""; // date badli to time dobara chuno
-    setForm(next);
-    setErrors({ ...errors, [name]: undefined });
+    setForm((f) => ({ ...f, [name]: value, time: name === "date" ? "" : name === "time" ? value : f.time })); // date badli to time dobara chuno
+    setErrors((old) => ({ ...old, [name]: undefined }));
   }
 
   async function onSubmit(e) {
     e.preventDefault();
     const found = validateReservation(form);
-    if (chosenSlot && chosenSlot.status === "full") found.time = "That time is fully booked. Please pick another.";
     setErrors(found);
     if (hasErrors(found)) {
       // Phone par form lamba hai, isliye pehli galti tak khud scroll karo (setTimeout = error screen par aane do)
@@ -122,6 +131,7 @@ export default function ReservationForm({ address, phone, schedule }) {
       if (!res.ok) {
         setErrors(data.errors || {});
         setStatus("failed");
+        if (data.errors?.time) setReload((n) => n + 1); // wo time abhi bhar gaya, nayi list lao
         return;
       }
       setResult(data);
@@ -148,7 +158,11 @@ export default function ReservationForm({ address, phone, schedule }) {
           </span>
           <h2 className="font-display text-headline-lg mt-4">See you on {prettyDate(form.date).split(" ")[0]}, {form.name.split(" ")[0]}.</h2>
           <p className="text-body-md text-muted mt-2">
-            We&apos;ve sent the details to <strong className="text-charcoal">{form.email}</strong>. If plans change, just reply to that email or call us.
+            {result.emailSent ? (
+              <>We&apos;ve sent the details to <strong className="text-charcoal">{form.email}</strong>. If plans change, just reply to that email or call us on {phone}.</>
+            ) : (
+              <>Please note your booking reference below. If plans change, call us on {phone}.</>
+            )}
           </p>
         </div>
         <dl className="grid grid-cols-2 gap-6 border-y border-outline-variant py-6">
@@ -162,7 +176,6 @@ export default function ReservationForm({ address, phone, schedule }) {
         <p className="font-mono text-body-sm text-muted">Booking reference {result.ref}</p>
         <div className="flex flex-wrap gap-3">
           <Button type="button" onClick={() => downloadCalendarFile(form, result.ref, address)}>Add to calendar</Button>
-          <Button variant="outline" type="button" onClick={() => setStatus("idle")}>Change booking</Button>
         </div>
       </div>
     );
@@ -225,7 +238,7 @@ export default function ReservationForm({ address, phone, schedule }) {
         {/* 14 din se aage ki date chahiye to normal date picker */}
         <label className="text-body-sm text-muted flex items-center gap-3">
           Later date?
-          <input type="date" name="date" value={form.date} onChange={(e) => choose("date", e.target.value)} className="bg-surface-low border border-outline-variant rounded px-3 h-11 text-body-md text-charcoal" />
+          <input type="date" name="date" min={days[0]} max={days[0] && addDays(days[0], booking.daysAhead)} value={form.date} onChange={(e) => choose("date", e.target.value)} className="bg-surface-low border border-outline-variant rounded px-3 h-11 text-body-md text-charcoal" />
         </label>
         {errors.date && <span className="text-body-sm text-error">{errors.date}</span>}
       </div>
@@ -233,7 +246,11 @@ export default function ReservationForm({ address, phone, schedule }) {
       {/* Step 3: time slot */}
       <div className="flex flex-col gap-5">
         <StepTitle number="3">Time</StepTitle>
-        {form.date && slots.length === 0 ? (
+        {slotsFailed ? (
+          <p className="text-body-md text-muted">We can&apos;t show available times right now. Please call us on {phone} to book.</p>
+        ) : !slots ? (
+          <p className="text-body-md text-muted" role="status">Checking available times…</p>
+        ) : slots.length === 0 ? (
           <p className="text-body-md text-muted">We have no tables on this day. Please choose another day.</p>
         ) : (
           <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
@@ -254,7 +271,7 @@ export default function ReservationForm({ address, phone, schedule }) {
               >
                 <span className="font-mono">{slot.time}</span>
                 <span className="text-[11px] uppercase tracking-wider">
-                  {slot.status === "full" ? "Full" : slot.status === "few" ? "Last table" : "Available"}
+                  {slot.status === "full" ? "Full" : slot.status === "few" ? "Few left" : "Available"}
                 </span>
               </button>
             ))}
@@ -295,11 +312,12 @@ export default function ReservationForm({ address, phone, schedule }) {
           rows={3}
           value={form.notes}
           onChange={update}
+          error={errors.notes}
           placeholder="e.g. one guest is coeliac, we'd love a table by the hearth"
         />
       </div>
 
-      {status === "failed" && !hasErrors(errors) && (
+      {status === "failed" && !Object.values(errors).some(Boolean) && (
         <p className="text-body-sm text-error">Something went wrong. Please try again, or call us on {phone}.</p>
       )}
 

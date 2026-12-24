@@ -1,0 +1,205 @@
+[
+  {
+    "id": "starters",
+    "label": "Starters",
+    "course": "First Course",
+    "dishes": [
+      {
+        "id": "orkney-sea-scallops",
+        "name": "Orkney Sea Scallops",
+        "price": "€36",
+        "description": "Hand-dived scallops seared over white oak embers, with saffron velouté, crispy leek and Oscietra caviar.",
+        "tags": [],
+        "image": {
+          "src": "https://images.unsplash.com/photo-1659275797510-24c70f1b67d2?auto=format&fit=crop&w=1200&q=80",
+          "alt": "Seared scallops topped with caviar in a golden sauce"
+        },
+        "signature": true
+      },
+      {
+        "id": "celeriac-perigord-truffle",
+        "name": "Celeriac & Périgord Truffle",
+        "price": "€32",
+        "description": "Salt-baked celeriac ribbons, aged Comté espuma, shaved black winter truffle, hazelnut oil.",
+        "tags": [
+          "Vegetarian"
+        ],
+        "image": null,
+        "signature": false
+      },
+      {
+        "id": "bluefin-tuna-crudo",
+        "name": "Bluefin Tuna Crudo",
+        "price": "€34",
+        "description": "Mediterranean bluefin, preserved Meyer lemon, wild fennel pollen, cold-pressed olive oil.",
+        "tags": [],
+        "image": null,
+        "signature": false
+      },
+      {
+        "id": "duck-liver-terrine",
+        "name": "Duck Liver Terrine",
+        "price": "€30",
+        "description": "Armagnac-marinated foie gras, roasted quince compote, toasted brioche.",
+        "tags": [],
+        "image": null,
+        "signature": false
+      }
+    ]
+  },
+  {
+    "id": "mains",
+    "label": "Main Courses",
+    "course": "Main Course",
+    "dishes": [
+      {
+        "id": "wood-fired-brittany-turbot",
+        "name": "Wood-Fired Brittany Turbot",
+        "price": "€54",
+        "description": "Wild turbot roasted on the bone, sea fennel beurre blanc, Champagne-braised salsify.",
+        "tags": [],
+        "image": {
+          "src": "https://images.unsplash.com/photo-1660652377925-d615178531db?auto=format&fit=crop&w=1200&q=80",
+          "alt": "Roasted white fish with microgreens and charred lemon on a blue plate"
+        },
+        "signature": true
+      },
+      {
+        "id": "saddle-of-sologne-venison",
+        "name": "Saddle of Sologne Venison",
+        "price": "€58",
+        "description": "Roasted loin, charred winter roots, wild blackberry jus, cold-pressed juniper oil.",
+        "tags": [],
+        "image": {
+          "src": "https://images.unsplash.com/photo-1600663791817-d74f5196ba29?auto=format&fit=crop&w=1200&q=80",
+          "alt": "Dark jus being spooned over roasted meat and vegetables"
+        },
+        "signature": true
+      },
+      {
+        "id": "bresse-pigeon-morels",
+        "name": "Bresse Pigeon & Morels",
+        "price": "€52",
+        "description": "Crisp-skinned breast, confit leg tartlet, Vin Jaune morel reduction.",
+        "tags": [],
+        "image": null,
+        "signature": false
+      },
+      {
+        "id": "roasted-maitake-black-garlic",
+        "name": "Roasted Maitake & Black Garlic",
+        "price": "€42",
+        "description": "Hearth-charred maitake cluster, smoked parsnip purée, aged balsamic glaze.",
+        "tags": [
+          "Plant-Based"
+        ],
+        "image": null,
+        "signature": false
+      }
+    ]
+  },
+  {
+    "id": "desserts",
+    "label": "Desserts",
+    "course": "Dessert",
+    "dishes": [
+      {
+        "id": "hazelnut-valrhona-mille-feuille",
+        "name": "Hazelnut & Valrhona Mille-Feuille",
+        "price": "€22",
+        "description": "Caramelized puff pastry, Piedmont hazelnut praline, 70% Guanaja ganache, smoked vanilla ice cream.",
+        "tags": [
+          "Vegetarian"
+        ],
+        "image": {
+          "src": "https://images.unsplash.com/photo-1556940185-a527df03afcd?auto=format&fit=crop&w=1200&q=80",
+          "alt": "Warm chocolate sauce poured over a dark chocolate dome"
+        },
+        "signature": false
+      },
+      {
+        "id": "poached-pear-cardamom",
+        "name": "Poached Pear & Cardamom",
+        "price": "€20",
+        "description": "Comice pear poached in late-harvest Sauternes, buckwheat tuile, crème fraîche sorbet.",
+        "tags": [
+          "Vegetarian"
+        ],
+        "image": null,
+        "signature": false
+      },
+      {
+        "id": "amalfi-lemon-souffle",
+        "name": "Amalfi Lemon Soufflé",
+        "price": "€24",
+        "description": "Baked to order (20 minutes), served tableside with warm bergamot anglaise.",
+        "tags": [
+          "Vegetarian"
+        ],
+        "image": null,
+        "signature": false
+      },
+      {
+        "id": "artisanal-cheese-trolley",
+        "name": "Artisanal Cheese Trolley",
+        "price": "€26",
+        "description": "Aged raw-milk cheeses from Bernard Antony, walnut bread, wildflower honey.",
+        "tags": [
+          "Vegetarian"
+        ],
+        "image": null,
+        "signature": false
+      }
+    ]
+  },
+  {
+    "id": "beverages",
+    "label": "Beverages",
+    "course": "Cellar",
+    "dishes": [
+      {
+        "id": "cellar-selection-by-the-glass",
+        "name": "Cellar Selection by the Glass",
+        "price": "€24–€48",
+        "description": "Poured via Coravin from our 480-label limestone cellar: Côte de Beaune, Piedmont and grower Champagne.",
+        "tags": [],
+        "image": {
+          "src": "https://images.unsplash.com/photo-1765850258613-9e671f59a9ad?auto=format&fit=crop&w=1600&q=80",
+          "alt": "Rows of wine bottles resting in a dark cellar"
+        },
+        "signature": false
+      },
+      {
+        "id": "billecart-salmon-brut-sous-bois",
+        "name": "Billecart-Salmon Brut Sous Bois",
+        "price": "€32 / glass",
+        "description": "Mareuil-sur-Aÿ, Champagne. Brioche, baked orchard apple, fine chalk finish.",
+        "tags": [],
+        "image": null,
+        "signature": false
+      },
+      {
+        "id": "smoked-fig-verjus-spritz",
+        "name": "Smoked Fig & Verjus Spritz",
+        "price": "€18",
+        "description": "Zero-proof house infusion of roasted fig leaf, Périgord verjus and sparkling spring water.",
+        "tags": [
+          "Non-Alcoholic"
+        ],
+        "image": null,
+        "signature": false
+      },
+      {
+        "id": "single-estate-darjeeling-first-flush",
+        "name": "Single-Estate Darjeeling First Flush",
+        "price": "€14",
+        "description": "Steeped tableside in cast iron, with house-made citrus madeleines.",
+        "tags": [
+          "Non-Alcoholic"
+        ],
+        "image": null,
+        "signature": false
+      }
+    ]
+  }
+]

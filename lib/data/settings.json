@@ -1,0 +1,14 @@
+{
+  "address": ["18 Rue Saint-Honoré", "75001 Paris, France"],
+  "phone": "+33 1 42 68 55 10",
+  "email": "hello@dineflow.fr",
+  "schedule": {
+    "0": null,
+    "1": null,
+    "2": { "open": "18:00", "close": "22:30" },
+    "3": { "open": "18:00", "close": "22:30" },
+    "4": { "open": "18:00", "close": "22:30" },
+    "5": { "open": "18:00", "close": "23:30" },
+    "6": { "open": "18:00", "close": "23:30" }
+  }
+}

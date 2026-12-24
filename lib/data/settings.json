@@ -2,6 +2,7 @@
   "address": ["18 Rue Saint-Honoré", "75001 Paris, France"],
   "phone": "+33 1 42 68 55 10",
   "email": "hello@dineflow.fr",
+  "guestsPerSlot": 9,
   "schedule": {
     "0": null,
     "1": null,

@@ -15,6 +15,7 @@ export default function SettingsForm({ settings }) {
     city: settings.address[1],
     phone: settings.phone,
     email: settings.email,
+    guestsPerSlot: settings.guestsPerSlot,
     schedule: settings.schedule, // jaise { 0: null, 2: { open: "18:00", close: "22:30" } }
   });
   const [result, setResult] = useState(null); // server ka jawab
@@ -53,6 +54,10 @@ export default function SettingsForm({ settings }) {
         <Field label="Postcode and city" name="city" value={form.city} onChange={update} error={errors.city} />
         <Field label="Phone" name="phone" type="tel" value={form.phone} onChange={update} error={errors.phone} />
         <Field label="Email" name="email" type="email" value={form.email} onChange={update} error={errors.email} />
+        <div>
+          <Field label="Guests per booking time" name="guestsPerSlot" type="number" min="1" value={form.guestsPerSlot} onChange={update} error={errors.guestsPerSlot} />
+          <p className="text-body-sm text-muted mt-1.5">How many guests can book online for the same time, e.g. 20:00.</p>
+        </div>
       </div>
 
       <fieldset className="min-w-0 flex flex-col gap-2">

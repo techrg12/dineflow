@@ -5,7 +5,11 @@ import Eyebrow from "@/components/Eyebrow";
 import LoginForm from "@/components/admin/LoginForm";
 import SettingsForm from "@/components/admin/SettingsForm";
 import DishForm from "@/components/admin/DishForm";
-import { isLoggedIn } from "@/lib/auth";
+import BookingList from "@/components/admin/BookingList";
+import MessageList from "@/components/admin/MessageList";
+import { isLoggedIn, isPasswordReady } from "@/lib/auth";
+import { getUpcomingBookings, getMessages } from "@/lib/bookings";
+import { db } from "@/lib/db";
 import { getMenu, getSettings } from "@/lib/content";
 import { logout } from "./actions";
 
@@ -31,11 +35,13 @@ async function AdminContent() {
   await connection(); // build ke waqt nahi, har visit par password check karo
 
   if (!(await isLoggedIn())) {
-    return <LoginForm passwordMissing={!process.env.ADMIN_PASSWORD} />;
+    return <LoginForm passwordMissing={!isPasswordReady()} />;
   }
 
   const menu = await getMenu();
   const settings = await getSettings();
+  const bookings = db ? await getUpcomingBookings() : [];
+  const messages = db ? await getMessages() : [];
   // Dropdown ke liye sirf id aur naam chahiye
   const categories = menu.map((c) => ({ id: c.id, label: c.label }));
 
@@ -49,6 +55,22 @@ async function AdminContent() {
         <form action={logout}>
           <Button variant="outline" type="submit">Log out</Button>
         </form>
+      </div>
+
+      {!db && (
+        <p className="border border-error text-error rounded p-4 text-body-md">
+          The database is not connected. Online booking, the contact form and photo upload are off until it is.
+        </p>
+      )}
+
+      <div className="flex flex-col gap-6">
+        <h2 className="font-display text-headline-lg">Upcoming bookings</h2>
+        <BookingList bookings={bookings} />
+      </div>
+
+      <div className="flex flex-col gap-6">
+        <h2 className="font-display text-headline-lg">Messages</h2>
+        <MessageList messages={messages} />
       </div>
 
       <div className="flex flex-col gap-6">

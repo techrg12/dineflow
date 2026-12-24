@@ -14,7 +14,7 @@ export default function LoginForm({ passwordMissing }) {
     <form action={action} className="max-w-md mx-auto bg-surface-low border border-outline-variant rounded p-6 md:p-10 flex flex-col gap-6">
       <h1 className="font-display text-headline-lg">Admin login</h1>
       {passwordMissing && (
-        <p className="text-body-sm text-error">No password is set yet. Add ADMIN_PASSWORD to the .env.local file, then restart the server.</p>
+        <p className="text-body-sm text-error">Login is off until a password of at least 12 characters is set. Add ADMIN_PASSWORD to the environment variables, then restart the server.</p>
       )}
       <Field label="Password" name="password" type="password" error={result?.message} autoComplete="current-password" required />
       <Button type="submit" disabled={sending} className="disabled:opacity-60">

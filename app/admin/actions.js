@@ -5,24 +5,33 @@
 // koi bhi seedha call kar sakta hai, bina /admin page khole.
 
 import { randomUUID } from "node:crypto";
-import { updateTag } from "next/cache";
+import { refresh, updateTag } from "next/cache";
 import { checkPassword, isLoggedIn, startSession, endSession } from "@/lib/auth";
 import { readMenu, saveMenu, readSettings, saveSettings } from "@/lib/content";
+import { cancelBooking, setMessageHandled } from "@/lib/bookings";
+import { db, run } from "@/lib/db";
+import { allowed, clearAttempts } from "@/lib/limit";
 import { dishTags } from "@/lib/menu";
 import { validateDish, validateSettings, hasErrors } from "@/lib/validate";
 
 const notLoggedIn = { ok: false, message: "Your session has ended. Please refresh the page and log in again." };
-const saveFailed = { ok: false, message: "Could not save. This server may not allow saving files (Vercel does not)." };
+const saveFailed = { ok: false, message: "Could not save. Please try again. If it keeps failing, check the database connection." };
 
 // Form se aayi value ko saaf text banao
 const text = (value) => String(value ?? "").trim();
 
 // oldResult = pichhla jawab (useActionState deta hai, yahan kaam nahi aata)
 export async function login(oldResult, formData) {
-  if (!checkPassword(formData.get("password"))) {
-    // 1 second ruko, taaki koi program jaldi jaldi password guess na kar sake
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    return { ok: false, message: "Wrong password." };
+  try {
+    // 15 minute mein 5 koshish, uske baad sahi password bhi nahi chalega
+    if (!(await allowed("login", 5, 15))) {
+      return { ok: false, message: "Too many attempts. Please wait 15 minutes and try again." };
+    }
+    if (!checkPassword(formData.get("password"))) return { ok: false, message: "Wrong password." };
+    await clearAttempts("login");
+  } catch (error) {
+    console.error("Login check nahi hua:", error);
+    return { ok: false, message: "Could not log in right now. Please try again in a minute." };
   }
   await startSession();
   return { ok: true };
@@ -116,6 +125,7 @@ export async function updateSettings(form) {
     address: [text(form.street), text(form.city)],
     phone: text(form.phone),
     email: text(form.email),
+    guestsPerSlot: Number(form.guestsPerSlot),
     schedule,
   };
   const errors = validateSettings(data);
@@ -131,4 +141,52 @@ export async function updateSettings(form) {
 
   updateTag("settings");
   return { ok: true, message: "Saved. The site is updated." };
+}
+
+// ---------- Photo, bookings aur messages ----------
+
+// Browser photo ko pehle hi chhoti JPEG bana deta hai (components/admin/PhotoField.js).
+// Yahan use Supabase Storage mein rakhte hain aur uska link wapas dete hain.
+export async function uploadPhoto(formData) {
+  if (!(await isLoggedIn())) return notLoggedIn;
+  if (!db) return { ok: false, message: "Photo upload needs the database. Please paste a photo link instead." };
+
+  try {
+    const file = formData.get("photo");
+    const bytes = Buffer.from(await file.arrayBuffer());
+    // Har asli JPEG file FF D8 FF se shuru hoti hai
+    if (bytes.subarray(0, 3).toString("hex") !== "ffd8ff") return { ok: false, message: "Please choose a photo." };
+
+    const name = `${randomUUID()}.jpg`; // har photo ka naya naam, taaki purani photo cache se na dikhe
+    const folder = db.storage.from("dishes");
+    await run(folder.upload(name, bytes, { contentType: "image/jpeg", cacheControl: "31536000" }));
+    return { ok: true, url: folder.getPublicUrl(name).data.publicUrl };
+  } catch (error) {
+    console.error("Photo upload nahi hui:", error);
+    return { ok: false, message: "Could not upload the photo. Please try again." };
+  }
+}
+
+export async function cancelReservation(id) {
+  if (!(await isLoggedIn())) return notLoggedIn;
+  try {
+    await cancelBooking(Number(id));
+  } catch (error) {
+    console.error("Booking cancel nahi hui:", error);
+    return saveFailed;
+  }
+  refresh(); // admin page ki list dobara lao
+  return { ok: true };
+}
+
+export async function markMessage(id, handled) {
+  if (!(await isLoggedIn())) return notLoggedIn;
+  try {
+    await setMessageHandled(Number(id), handled === true);
+  } catch (error) {
+    console.error("Message update nahi hua:", error);
+    return saveFailed;
+  }
+  refresh();
+  return { ok: true };
 }

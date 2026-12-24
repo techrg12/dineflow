@@ -4,6 +4,7 @@ import { useState } from "react";
 import Field from "@/components/Field";
 import Button from "@/components/Button";
 import SaveMessage from "./SaveMessage";
+import PhotoField from "./PhotoField";
 import { saveDish, deleteDish } from "@/app/admin/actions";
 import { dishTags } from "@/lib/menu";
 
@@ -70,7 +71,16 @@ export default function DishForm({ dish, categoryId, categories }) {
             <option key={c.id} value={c.id}>{c.label}</option>
           ))}
         </Field>
-        <Field label="Photo link (optional)" name="photo" value={form.photo} onChange={update} error={errors.photo} placeholder="https://… or /images/dish.jpg" />
+        <PhotoField
+          value={form.photo}
+          error={errors.photo}
+          onBusy={setBusy}
+          onChange={(photo) => {
+            // f = us waqt ka taaza form (upload ke dauran kuch aur type kiya ho to wo bacha rahe)
+            setForm((f) => ({ ...f, photo }));
+            setResult(null);
+          }}
+        />
       </div>
 
       <div className="flex flex-wrap gap-x-6 text-body-md">

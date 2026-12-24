@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+/*
+  Dineflow design system
+  Yahan saare colors, fonts aur sizes ek jagah hain.
+  Tailwind inhe classes bana deta hai, jaise: bg-warm-ivory, text-charcoal, text-display-lg
+*/
+@theme {
+  /* Brand colors */
+  --color-charcoal: #24231f;
+  --color-warm-ivory: #f5f0e7;
+  --color-muted-bronze: #a8794f;
+  --color-olive-green: #74775d;
+  --color-sand-beige: #e5d8c5;
+
+  /* Accessible tones (buttons, text) */
+  --color-primary: #7f552e;
+  --color-primary-container: #f1dfd2;
+  --color-secondary: #464932;
+  --color-secondary-container: #e3e5c6;
+  --color-surface: #f5f0e7;
+  --color-surface-low: #fefcf9;
+  --color-surface-high: #d5c3b7;
+  --color-muted: #484742;
+  --color-outline: #797771;
+  --color-outline-variant: #cac6c0;
+  --color-error: #ba1a1a;
+
+  /* Fonts (layout.js mein load hote hain) */
+  --font-display: var(--font-cormorant), serif;
+  --font-body: var(--font-pt-sans), sans-serif;
+  --font-mono: var(--font-pt-mono), monospace;
+
+  /* Text sizes */
+  --text-display-lg: 64px;
+  --text-display-lg--line-height: 70px;
+  --text-display-md: 48px;
+  --text-display-md--line-height: 54px;
+  --text-headline-lg: 36px;
+  --text-headline-lg--line-height: 44px;
+  --text-headline-md: 28px;
+  --text-headline-md--line-height: 34px;
+  --text-headline-sm: 22px;
+  --text-headline-sm--line-height: 28px;
+  --text-body-lg: 18px;
+  --text-body-lg--line-height: 28px;
+  --text-body-md: 16px;
+  --text-body-md--line-height: 25px;
+  --text-body-sm: 14px;
+  --text-body-sm--line-height: 21px;
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-md: 12px;
+  --text-label-md--line-height: 16px;
+
+  /* Corners */
+  --radius-sm: 2px;
+  --radius: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+}
+
+body {
+  background: var(--color-surface);
+  color: var(--color-charcoal);
+  font-family: var(--font-body);
+}
+
+/* Keyboard users ke liye saaf focus ring */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--color-primary);
+  color: white;
+}
+
+/* Jo log kam animation chahte hain, unke liye animation band */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Hero photo dheere se zoom-out hoti hai (page khulte hi) */
+@keyframes heroZoom {
+  from { transform: scale(1.08); }
+  to { transform: scale(1); }
+}
+
+/* Side-scroll wali patti (menu tabs, dates, dishes) mein scrollbar mat dikhao */
+.overflow-x-auto { scrollbar-width: none; }

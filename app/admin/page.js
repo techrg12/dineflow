@@ -35,7 +35,11 @@ async function AdminContent() {
   await connection(); // build ke waqt nahi, har visit par password check karo
 
   if (!(await isLoggedIn())) {
-    return <LoginForm passwordMissing={!isPasswordReady()} />;
+    if (isPasswordReady()) return <LoginForm />;
+
+    // Wajah sirf server ke logs mein, visitors ko setup ki baat nahi dikhani
+    console.error("Admin login band hai: ADMIN_PASSWORD set karo (kam se kam 12 characters). Dekho README.md");
+    return <p className="text-center text-body-lg text-muted">This page is not available right now.</p>;
   }
 
   const menu = await getMenu();

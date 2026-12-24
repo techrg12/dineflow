@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import Button from "@/components/Button";
 import Eyebrow from "@/components/Eyebrow";
 import LoginForm from "@/components/admin/LoginForm";
@@ -27,6 +28,8 @@ export default function AdminPage() {
 }
 
 async function AdminContent() {
+  await connection(); // build ke waqt nahi, har visit par password check karo
+
   if (!(await isLoggedIn())) {
     return <LoginForm passwordMissing={!process.env.ADMIN_PASSWORD} />;
   }

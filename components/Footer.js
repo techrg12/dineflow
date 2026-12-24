@@ -57,7 +57,7 @@ export default async function Footer() {
         </div>
 
         <div className="mt-12 pt-6 border-t border-muted flex flex-col sm:flex-row items-center justify-between gap-2 text-body-sm text-sand-beige">
-          <p>© 2026 {restaurant.name}. A portfolio demo.</p>
+          <p>© 2026 {restaurant.name}. {restaurant.footerNote}</p>
           <p>
             Photos from{" "}
             <a href="https://unsplash.com" target="_blank" rel="noopener noreferrer" className="inline-block py-3 lg:py-0 underline hover:text-warm-ivory">

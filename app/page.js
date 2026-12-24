@@ -61,6 +61,8 @@ export default async function Home() {
       <section className="relative min-h-[calc(100svh-120px)] flex items-end bg-charcoal overflow-hidden">
         <img src={images.hero.src} alt={images.hero.alt} fetchPriority="high" className="absolute inset-0 w-full h-full object-cover animate-[heroZoom_12s_ease-out_forwards]" />
         <div className="absolute inset-0 bg-gradient-to-t from-charcoal via-charcoal/55 to-charcoal/10" aria-hidden="true" />
+        {/* Text ke peeche halka andhera, taaki chamakti lights par bhi saaf padha jaye */}
+        <div className="absolute inset-0 bg-gradient-to-r from-charcoal/70 to-transparent" aria-hidden="true" />
         <div className="relative w-full max-w-7xl mx-auto px-5 md:px-12 pb-10 md:pb-14 pt-32 flex flex-col gap-10">
           <div className="max-w-2xl flex flex-col gap-5">
             <OpenStatus schedule={schedule} light />
@@ -68,7 +70,7 @@ export default async function Home() {
               Cooked over fire. Served without hurry.
             </h1>
             <p className="text-body-lg text-sand-beige max-w-xl">
-              A thirty-eight seat dining room behind a limestone courtyard on Rue Saint-Honoré. Tasting menu and à la carte, Tuesday to Saturday from 18:00.
+              A thirty-eight seat dining room behind a limestone courtyard on Rue Saint-Honoré. Tasting menu and à la carte.
             </p>
           </div>
           <QuickBook />

@@ -14,6 +14,9 @@ export default function MenuTabs({ menu }) {
   const withPhoto = active.dishes.filter((d) => d.image);
   const withoutPhoto = active.dishes.filter((d) => !d.image);
 
+  // Dono tarah ki dishes hon to do columns, warna ek hi poori chaudai mein (aadha page khaali na dikhe)
+  const bothKinds = withPhoto.length > 0 && withoutPhoto.length > 0;
+
   // Tab chuno, aur mobile par use patti ke beech mein le aao taaki poora dikhe
   function chooseTab(id) {
     setActiveId(id);
@@ -57,17 +60,24 @@ export default function MenuTabs({ menu }) {
         })}
       </div>
 
-      <div id="menu-panel" role="tabpanel" aria-labelledby={`tab-${activeId}`} tabIndex={0} className="pt-10 grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
-        <div className={`grid gap-6 ${withPhoto.length > 1 ? "sm:grid-cols-2" : ""}`}>
-          {withPhoto.map((dish) => (
-            <DishCard key={dish.id} dish={dish} />
-          ))}
-        </div>
-        <div className="flex flex-col">
-          {withoutPhoto.map((dish) => (
-            <MenuItem key={dish.id} dish={dish} />
-          ))}
-        </div>
+      <div id="menu-panel" role="tabpanel" aria-labelledby={`tab-${activeId}`} tabIndex={0} className={`pt-10 grid grid-cols-1 gap-8 lg:gap-12 ${bothKinds ? "lg:grid-cols-2" : ""}`}>
+        {active.dishes.length === 0 && <p className="text-body-md text-muted">This part of the menu is being updated.</p>}
+        {withPhoto.length > 0 && (
+          <div className={`grid gap-6 content-start ${withPhoto.length > 1 ? "sm:grid-cols-2" : ""} ${bothKinds ? "" : "lg:grid-cols-3"}`}>
+            {withPhoto.map((dish) => (
+              <DishCard key={dish.id} dish={dish} />
+            ))}
+          </div>
+        )}
+        {withoutPhoto.length > 0 && (
+          <div className={bothKinds ? "" : "lg:columns-2 lg:gap-12"}>
+            {withoutPhoto.map((dish) => (
+              <div key={dish.id} className="break-inside-avoid">
+                <MenuItem dish={dish} />
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

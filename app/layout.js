@@ -29,7 +29,7 @@ export const metadata = {
     template: `%s | ${restaurant.name}`,
   },
   description:
-    "A thirty-eight seat restaurant on Rue Saint-Honoré cooking over a single white oak hearth. Tasting menu and à la carte, Tuesday to Saturday.",
+    "A thirty-eight seat restaurant on Rue Saint-Honoré cooking over a single white oak hearth. Tasting menu and à la carte.",
 };
 
 export default function RootLayout({ children }) {

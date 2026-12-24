@@ -4,7 +4,7 @@ const tagCodes = { Vegetarian: "V", "Plant-Based": "PB", "Non-Alcoholic": "0%" }
 
 export default function MenuItem({ dish }) {
   return (
-    <div className="flex flex-col gap-1.5 py-5 border-b border-outline-variant last:border-b-0">
+    <div className="flex flex-col gap-1.5 py-5 border-b border-outline-variant">
       <div className="flex items-baseline justify-between gap-4">
         <h3 className="font-display text-headline-sm">
           {dish.name}

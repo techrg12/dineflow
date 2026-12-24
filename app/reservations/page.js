@@ -6,7 +6,7 @@ import { getSettings } from "@/lib/content";
 
 export const metadata = {
   title: "Book a Table",
-  description: "Book a table for one to six guests, Tuesday to Saturday from 18:00.",
+  description: "Book a table for one to six guests online.",
 };
 
 const notes = [
@@ -22,6 +22,18 @@ export default async function ReservationsPage() {
   const hoursNote = openDays.length
     ? `Dinner ${openDays.map((row) => `${row.days} ${row.time}`).join(", ")}.`
     : "We are closed at the moment.";
+
+  // Desktop par left side mein, phone par form ke neeche (taaki form jaldi dikhe)
+  const noteList = (
+    <ul className="flex flex-col gap-3 text-body-sm text-muted">
+      {[hoursNote, ...notes].map((n) => (
+        <li key={n} className="flex gap-3">
+          <span className="mt-2 w-1.5 h-1.5 rotate-45 bg-muted-bronze shrink-0" aria-hidden="true" />
+          {n}
+        </li>
+      ))}
+    </ul>
+  );
 
   return (
     <section className="py-12 md:py-20">
@@ -39,20 +51,14 @@ export default async function ReservationsPage() {
           <div className="aspect-[4/3] rounded overflow-hidden bg-sand-beige hidden lg:block">
             <img src={images.candleTable.src} alt={images.candleTable.alt} className="w-full h-full object-cover" />
           </div>
-          <ul className="flex flex-col gap-3 text-body-sm text-muted">
-            {[hoursNote, ...notes].map((n) => (
-              <li key={n} className="flex gap-3">
-                <span className="mt-2 w-1.5 h-1.5 rotate-45 bg-muted-bronze shrink-0" aria-hidden="true" />
-                {n}
-              </li>
-            ))}
-          </ul>
+          <div className="hidden lg:block">{noteList}</div>
         </aside>
 
         {/* Right: booking form */}
         <div className="lg:col-span-8 bg-surface-low border border-outline-variant rounded p-6 md:p-10">
           <ReservationForm address={address} phone={phone} schedule={schedule} />
         </div>
+        <div className="lg:hidden">{noteList}</div>
       </div>
     </section>
   );

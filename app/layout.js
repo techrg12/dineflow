@@ -23,13 +23,14 @@ const ptMono = PT_Mono({
   variable: "--font-pt-mono",
 });
 
+// Browser tab aur link share karne par (WhatsApp, LinkedIn) yahi naam aur description dikhta hai
 export const metadata = {
   title: {
-    default: `${restaurant.name} | Open-Hearth Restaurant, Paris 1er`,
+    default: `${restaurant.name} | Restaurant Website`,
     template: `%s | ${restaurant.name}`,
   },
-  description:
-    "A thirty-eight seat restaurant on Rue Saint-Honoré cooking over a single white oak hearth. Tasting menu and à la carte.",
+  description: "See the menu, book a table and plan your visit, all in one place.",
+  openGraph: { siteName: restaurant.name, type: "website" },
 };
 
 export default function RootLayout({ children }) {
